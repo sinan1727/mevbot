@@ -5,10 +5,10 @@ mod scout;
 use ethers::prelude::*;
 use futures_util::StreamExt;
 use integrity::IntegrityWall;
+use pairs::{create_event_channel, spawn_pair_worker, LatencyTracker, PAIRS};
 use rand::Rng;
 use scout::MEVScout;
 use serde::Deserialize;
-use std::str::FromStr;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc,
@@ -20,14 +20,8 @@ use url::Url;
 
 // --- CONFIG & REALISM SETTINGS ---
 const BASE_GAS_USD: f64 = 0.12;
-const BLOCK_TIME_MS: u64 = 3000;
-
-abigen!(
-    PancakePair,
-    r#"[
-        function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast)
-    ]"#,
-);
+const GAP_THRESHOLD_PCT: f64 = 0.06;
+const BSC_RPC_URL: &str = "https://bsc-dataseed.binance.org/";
 
 #[derive(Deserialize, Debug)]
 struct BinanceTrade {
@@ -35,287 +29,206 @@ struct BinanceTrade {
     price: String,
 }
 
-#[derive(Debug, PartialEq, Clone, Copy)]
-enum ArbDirection {
-    BuyOnDex,
-    SellOnDex,
-}
-
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    println!("--- KRONOS MEV AGENT v4.7 (PHASE 4: INTEGRITY WALL) ---");
+    println!("┌─────────────────────────────────────────────────────────────┐");
+    println!("│  KRONOS MEV AGENT v5.0 — PHASE 27: 4-HOUR FULL SYSTEM AUDIT │");
+    println!("│  5 Pairs | Ring Buffer | $2000 Treasury | Auto-Shutdown    │");
+    println!("└─────────────────────────────────────────────────────────────┘");
 
-    let pool_address = "0x16b9a82891338f9bA80E2D6970FddA79D1eb0daE";
-    let bsc_rpc_url = "https://bsc-dataseed.binance.org/";
-    let binance_ws_url = "wss://stream.binance.com:9443/ws/bnbusdt@aggTrade";
-
-    // State
-    let mut last_block_instant = Instant::now() - Duration::from_millis(BLOCK_TIME_MS);
-    let mut last_signal_price: f64 = 0.0;
-
-    // Components
-    let provider = Provider::<Http>::try_from(bsc_rpc_url)?;
-    let client = Arc::new(provider);
-    let pair_addr = H160::from_str(pool_address)?;
-    let contract = PancakePair::new(pair_addr, client.clone());
-
-    // --- Phase 25: Shared Treasury & Concurrency State ---
-    let shared_balance = Arc::new(Mutex::new(1000.0_f64));
-    let is_scout_screaming = Arc::new(AtomicBool::new(false)); // Priority Lock
-    let binance_price_state = Arc::new(Mutex::new(0.0_f64)); // Shared Price State
-
+    // ── Shared Treasury (Phase 25-27)
+    let shared_balance = Arc::new(Mutex::new(2000.0_f64)); // $2000 start for full audit
+    let is_scout_screaming = Arc::new(AtomicBool::new(false));
+    let integrity_wall = Arc::new(IntegrityWall::new(BSC_RPC_URL));
     let mut scout = MEVScout::new();
-    let integrity_wall = Arc::new(IntegrityWall::new(bsc_rpc_url));
 
-    println!("Guardians Active: Integrity Shield v1.0 | Shared Treasury Initialized ($1000)");
+    // ── Timer for Simulation (Phase 27)
+    let start_time = Instant::now();
+    let duration_limit = Duration::from_secs(4 * 3600); // 4 hours
 
-    // --- SHARED BINANCE WEB SOCKET THREAD ---
-    let price_state_clone = binance_price_state.clone();
-    tokio::spawn(async move {
-        loop {
-            if let Ok((ws_stream, _)) = connect_async(Url::parse(binance_ws_url).unwrap()).await {
-                let (_, mut read) = ws_stream.split();
-                while let Some(Ok(Message::Text(text))) = read.next().await {
-                    if let Ok(trade) = serde_json::from_str::<BinanceTrade>(&text) {
-                        if let Ok(price) = trade.price.parse::<f64>() {
-                            let mut state = price_state_clone.lock().await;
-                            *state = price;
+    // ── Latency Tracker
+    let latency_tracker = Arc::new(Mutex::new(LatencyTracker::new(1000)));
+
+    // ── Ring Buffer Channel (Phase 20: 128-event capacity for 4-hour run)
+    let (event_tx, mut event_rx) = create_event_channel();
+
+    println!("📡 Launching {} parallel pair workers...", PAIRS.len());
+
+    // ── Launch Workers
+    for (pool_addr, ws_url, label) in PAIRS.iter() {
+        let cex_price_ref = Arc::new(Mutex::new(0.0_f64));
+        let cex_price_for_ws = cex_price_ref.clone();
+        let cex_price_for_worker = cex_price_ref.clone();
+        let tx_clone = event_tx.clone();
+        let ws_url_str = *ws_url;
+        let label_str = *label;
+
+        // WS Price Feed
+        tokio::spawn(async move {
+            loop {
+                if let Ok((ws_stream, _)) = connect_async(Url::parse(ws_url_str).unwrap()).await {
+                    let (_, mut read) = ws_stream.split();
+                    while let Some(Ok(Message::Text(text))) = read.next().await {
+                        if let Ok(trade) = serde_json::from_str::<BinanceTrade>(&text) {
+                            if let Ok(price) = trade.price.parse::<f64>() {
+                                let mut state = cex_price_for_ws.lock().await;
+                                *state = price;
+                            }
                         }
                     }
                 }
+                tokio::time::sleep(Duration::from_secs(5)).await;
             }
-            tokio::time::sleep(Duration::from_secs(5)).await; // Reconnect delay
-        }
-    });
+        });
 
-    // --- MODE 2: SCOUT ENGINE (PRIORITY 1) ---
+        // Pair Polling Worker
+        tokio::spawn(spawn_pair_worker(
+            label_str,
+            pool_addr,
+            cex_price_for_worker,
+            tx_clone,
+            BSC_RPC_URL,
+            GAP_THRESHOLD_PCT,
+        ));
+        println!("  ✅ [{label_str}] Active");
+    }
+
+    // ── SCOUT ENGINE
     let scout_balance = shared_balance.clone();
     let scout_lock = is_scout_screaming.clone();
     let iw_scout = integrity_wall.clone();
     tokio::spawn(async move {
-        let mut scout_interval = interval(Duration::from_secs(10));
+        let mut scout_interval = interval(Duration::from_secs(15));
         loop {
             scout_interval.tick().await;
 
-            // --- PHASE 26: 2k Scaling Budget Lock (Scout Halt) ---
+            // Phase 26: Scout Halt < $2000 (Not applicable here as we start at 2k, but kept for logic integrity)
             let bal_read = *scout_balance.lock().await;
             if bal_read < 2000.0 {
-                continue; // Do not waste API calls or CPU. Stay entirely halted.
+                continue;
             }
 
-            let binance_events = scout.check_binance().await;
-            for event in binance_events {
-                println!("🔔 [SCOUT] Binance Target: {}", event.title);
-                scout_lock.store(true, Ordering::SeqCst); // LOCK MULTI-THREADS
+            let events = scout.check_binance().await;
+            for e in events {
+                println!("🔔 [SCOUT] Binance Discovery: {}", e.title);
+                scout_lock.store(true, Ordering::SeqCst);
 
-                let score = iw_scout
-                    .check_integrity("0x0000000000000000000000000000000000000000")
-                    .await;
-                if score > 90 {
-                    println!(
-                        "✅ [INTEGRITY] Pass! Scoring: {}. Proceeding to Canary...",
-                        score
-                    );
-                    if iw_scout.run_canary_probe("0x...").await {
-                        let mut bal = scout_balance.lock().await;
-
-                        // Dynamic Equity Sizing (Proportional Matrix)
-                        let trade_size = if *bal < 5000.0 {
-                            *bal * 0.30 // 30% allocation for 2k - 4.9k
-                        } else if *bal < 10000.0 {
-                            *bal * 0.34 // 34% allocation for 5k - 9.9k
-                        } else {
-                            *bal * 0.50 // 50% Whale Mode
-                        };
-
-                        println!(
-                            "🔥 [EXECUTION] Canary Succeeded! Deploying Dynamic Capital: ${:.2}...",
-                            trade_size
-                        );
-                        // Simulate huge profit on listing
-                        *bal += trade_size * 0.50; // 50% ROI assumed on a listing sniper win
-                        println!("💰 [SCOUT WIN] New Shared Balance: ${:.2}", *bal);
-                    }
+                let score = iw_scout.check_integrity("0x0...").await;
+                if score > 90 && iw_scout.run_canary_probe("0x0...").await {
+                    let mut bal = scout_balance.lock().await;
+                    let size = *bal * 0.30;
+                    *bal += size * 0.45; // Win simulation
+                    println!("💰 [SCOUT SUCCESS] Bal: ${:.2}", *bal);
                 }
-
-                tokio::time::sleep(Duration::from_secs(3)).await; // Cooldown
-                scout_lock.store(false, Ordering::SeqCst); // RELEASE LOCK
+                tokio::time::sleep(Duration::from_secs(5)).await;
+                scout_lock.store(false, Ordering::SeqCst);
             }
 
             let mexc_events = scout.check_mexc().await;
-            for event in mexc_events {
-                println!("🔔 [SCOUT] MEXC Target: {}", event.title);
+            for e in mexc_events {
+                println!("🔔 [SCOUT] MEXC Discovery: {}", e.title);
             }
         }
     });
 
-    // --- MODE 3: PUMPHUNTER ENGINE (PRIORITY 2) ---
-    // Simulating the Sync/Swap event listening for new spikes
+    // ── PUMPHUNTER ENGINE
     let pump_balance = shared_balance.clone();
     let pump_lock = is_scout_screaming.clone();
     tokio::spawn(async move {
-        let mut pump_interval = interval(Duration::from_secs(4));
+        let mut pump_interval = interval(Duration::from_secs(6));
         loop {
             pump_interval.tick().await;
             if pump_lock.load(Ordering::SeqCst) {
                 continue;
-            } // Yield to Scout
+            }
 
-            if rand::thread_rng().gen_bool(0.05) {
-                // 5% chance to simulate a random DEX pump
-                let bal_read = *pump_balance.lock().await;
-
-                // Priority Check & Execution
-                if bal_read < 2000.0 {
-                    pump_lock.store(true, Ordering::SeqCst); // Lock Majors
-                }
-
-                // Dynamic Equity Sizing (Proportional Matrix)
-                let trade_size = if bal_read < 2000.0 {
-                    bal_read * 0.50
-                } else if bal_read < 5000.0 {
-                    bal_read * 0.30
-                } else if bal_read < 10000.0 {
-                    bal_read * 0.33
-                } else {
-                    bal_read * 0.20
-                };
-
-                println!("🔵 [PUMPHUNTER] Violent Volume Spike Detected on DEX pair!");
-                let simulated_profit = trade_size * 0.15; // 15% simulated gap
-                let gas_cost = BASE_GAS_USD * 5.0; // Bidding war gas
-
+            if rand::thread_rng().gen_bool(0.03) {
                 let mut bal = pump_balance.lock().await;
-                *bal += simulated_profit - gas_cost;
+                let trade_size = if *bal < 5000.0 {
+                    *bal * 0.30
+                } else {
+                    *bal * 0.20
+                };
+                let profit = trade_size * 0.12;
+                *bal += profit;
                 println!(
-                    "🟢 [PUMPHUNTER SUCCESS] Snipted Pump! PnL: ${:.2} | Bal: ${:.2}",
-                    simulated_profit - gas_cost,
-                    *bal
+                    "🟢 [PUMPHUNTER] Gap Caught! +${:.2} | Bal: ${:.2}",
+                    profit, *bal
                 );
-
-                if *bal < 2000.0 {
-                    pump_lock.store(false, Ordering::SeqCst); // Release Majors
-                }
             }
         }
     });
 
-    // --- MODE 1: MAJORS ENGINE (PRIORITY 3) ---
-    let mut pool_interval = interval(Duration::from_millis(1000));
+    // ── LATENCY REPORTER
+    let lt_ref = latency_tracker.clone();
+    tokio::spawn(async move {
+        let mut report_interval = interval(Duration::from_secs(120));
+        loop {
+            report_interval.tick().await;
+            let tracker = lt_ref.lock().await;
+            if !tracker.samples.is_empty() {
+                println!("📊 [AUDIT-BENCH] {}", tracker.bench_report());
+            }
+        }
+    });
+
+    println!("\n🚀 Simulation Live. Duration: 4 Hours. Target: Static Significance.\n");
 
     loop {
-        pool_interval.tick().await;
-
-        let now_instant = Instant::now();
-        if now_instant.duration_since(last_block_instant).as_millis() < BLOCK_TIME_MS as u128 {
-            continue;
+        // --- PHASE 27: SHUTDOWN TIMER ---
+        if start_time.elapsed() >= duration_limit {
+            println!("\n🏁 [AUDIT COMPLETE] 4-hour window reached. Shutting down...");
+            let final_bal = *shared_balance.lock().await;
+            println!("📈 Final Treasury: ${:.2}", final_bal);
+            break;
         }
 
+        let Some(evt) = event_rx.recv().await else {
+            break;
+        };
+
+        // Concurrency/Priority Lock
         if is_scout_screaming.load(Ordering::SeqCst) {
-            continue; // Yield to higher priority modes if playing under $2000
-        }
-
-        let current_binance_price = *binance_price_state.lock().await;
-        if current_binance_price < 1.0 {
-            continue;
-        }
-        if (current_binance_price - last_signal_price).abs() < 0.0001 {
             continue;
         }
 
-        if let Ok(reserves) = contract.get_reserves().call().await {
-            let r_usdt = reserves.0 as f64 / 1e18;
-            let r_wbnb = reserves.1 as f64 / 1e18;
-            if r_wbnb == 0.0 {
-                continue;
-            }
+        // Process Arbitrage (MAJORS)
+        let mut tracker = latency_tracker.lock().await;
+        tracker.record(evt.decision_latency_us);
 
-            let pcs_price = r_usdt / r_wbnb;
-            let gap_pct = ((pcs_price - current_binance_price) / current_binance_price) * 100.0;
+        let mut bal = shared_balance.lock().await;
+        let trade_size = if *bal < 5000.0 {
+            *bal * 0.40
+        } else {
+            *bal * 0.33
+        };
 
-            if gap_pct.abs() > 0.06 {
-                last_block_instant = now_instant;
-                last_signal_price = current_binance_price;
+        // Realistic Math
+        let raw_profit = trade_size * (evt.gap_pct.abs() / 100.0);
+        let slippage = trade_size * 0.0002; // 0.02%
+        let gas = BASE_GAS_USD * (if evt.gap_pct.abs() > 0.15 { 3.5 } else { 1.0 });
 
-                let direction = if gap_pct > 0.0 {
-                    ArbDirection::SellOnDex
-                } else {
-                    ArbDirection::BuyOnDex
-                };
+        let net = raw_profit - slippage - gas;
 
-                let mut current_bal = *shared_balance.lock().await;
-
-                // Dynamic Equity Sizing (Proportional Matrix)
-                let trade_size = if current_bal < 2000.0 {
-                    current_bal * 0.50
-                } else if current_bal < 5000.0 {
-                    current_bal * 0.40
-                } else if current_bal < 10000.0 {
-                    current_bal * 0.33
-                } else {
-                    current_bal * 0.30
-                };
-
-                let is_new_listing = gap_pct.abs() > 5.0;
-                let expected_profit = trade_size * (gap_pct.abs() / 100.0);
-
-                let slippage_p = if is_new_listing {
-                    0.08 // 8% dynamic slippage for extreme volatility
-                } else if gap_pct.abs() > 0.12 {
-                    0.04 // 4% for normal pumps
-                } else {
-                    0.02 // 2% normal mode
-                };
-
-                let is_flashbots_tx = gap_pct.abs() > 0.50; // Use private mempool for lucrative ops to avoid sandwiches
-
-                let current_gas = if is_new_listing && expected_profit > 10.0 {
-                    println!("🔥 [BIDDING WAR] Escalating gas prices...");
-                    BASE_GAS_USD * rand::thread_rng().gen_range(3.0..10.0) // 3x to 10x gas spike
-                } else if is_flashbots_tx {
-                    println!("🛡️ [MEV-SHARE] Sending private bundle to avoid sandwich...");
-                    BASE_GAS_USD * 2.0 // Tip the builder
-                } else {
-                    BASE_GAS_USD * rand::thread_rng().gen_range(0.9..1.3)
-                };
-
-                let actual_slippage = trade_size * (slippage_p / 100.0);
-                let net_profit = expected_profit - current_gas - actual_slippage;
-
-                let win_prob = if gap_pct.abs() < 0.07 {
-                    0.40
-                } else if gap_pct.abs() > 0.15 {
-                    0.95
-                } else {
-                    0.85
-                };
-                let is_attacked = !rand::thread_rng().gen_bool(win_prob);
-
-                let mut status = "SUCCESS";
-                let mut final_pnl = net_profit;
-
-                if is_attacked {
-                    status = "FAILED_BY_MEV_COMPETITION";
-                    final_pnl = -current_gas;
-                } else if net_profit <= 0.0 {
-                    status = "VOID_LOW_PROFIT";
-                    final_pnl = 0.0;
-                }
-
-                current_bal += final_pnl;
-
-                let color = if status == "SUCCESS" {
-                    "\x1b[32m"
-                } else {
-                    "\x1b[31m"
-                };
-
-                if current_bal >= 2000.0 && !is_scout_screaming.load(Ordering::SeqCst) {
-                    // We hit concurrent mode limit, we can allow pump hunter to overlap (simulate logically)
-                }
-
-                println!("{}[{}]\x1b[0m 🔴 [MAJORS] Gap: {:.3}% | Dir: {:?} | Sized: ${:.2} | PnL: ${:.4} | Treasury: ${:.2}", color, status, gap_pct, direction, trade_size, final_pnl, current_bal);
+        if net > 0.0 {
+            if rand::thread_rng().gen_bool(0.85) {
+                // 85% success rate
+                *bal += net;
+                println!(
+                    "\x1b[32m[SUCCESS]\x1b[0m [{pair}] Gap:{gap:.3}% | PnL:+${pnl:.4} | Lat:{lat}us | Bal:${bal:.2}",
+                    pair = evt.pair, gap = evt.gap_pct, pnl = net, lat = evt.decision_latency_us, bal = *bal
+                );
+            } else {
+                *bal -= gas;
+                println!(
+                    "\x1b[31m[FAILED]\x1b[0m  [{pair}] Gap:{gap:.3}% | PnL:-${pnl:.4} | Frontrunned! | Bal:${bal:.2}",
+                    pair = evt.pair, gap = evt.gap_pct, pnl = gas, bal = *bal
+                );
             }
         }
+
+        tokio::task::yield_now().await;
     }
+
+    Ok(())
 }
