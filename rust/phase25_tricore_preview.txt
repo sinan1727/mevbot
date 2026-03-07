@@ -1,0 +1,30 @@
+﻿--- KRONOS MEV AGENT v4.7 (PHASE 4: INTEGRITY WALL) ---
+Guardians Active: Integrity Shield v1.0 | Shared Treasury Initialized ($1000)
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.071% | Dir: BuyOnDex | PnL: $0.3914 | Treasury: $1000.39
+[31m[FAILED_BY_MEV_COMPETITION][0m ­şö┤ [MAJORS] Gap: -0.073% | Dir: BuyOnDex | PnL: $-0.1296 | Treasury: $1000.26
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.083% | Dir: BuyOnDex | PnL: $0.4836 | Treasury: $1000.75
+­şöÁ [PUMPHUNTER] Violent Volume Spike Detected on DEX pair!
+­şşó [PUMPHUNTER SUCCESS] Snipted Pump! PnL: $149.40 | Bal: $1150.15
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.080% | Dir: BuyOnDex | PnL: $0.4884 | Treasury: $1150.63
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.081% | Dir: BuyOnDex | PnL: $0.4629 | Treasury: $1151.10
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.089% | Dir: BuyOnDex | PnL: $0.5541 | Treasury: $1151.65
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.087% | Dir: BuyOnDex | PnL: $0.5334 | Treasury: $1152.18
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.089% | Dir: BuyOnDex | PnL: $0.5623 | Treasury: $1152.75
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.084% | Dir: BuyOnDex | PnL: $0.5221 | Treasury: $1153.27
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.088% | Dir: BuyOnDex | PnL: $0.5339 | Treasury: $1153.80
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.086% | Dir: BuyOnDex | PnL: $0.5273 | Treasury: $1154.33
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.087% | Dir: BuyOnDex | PnL: $0.5366 | Treasury: $1154.87
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.085% | Dir: BuyOnDex | PnL: $0.5113 | Treasury: $1155.38
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.086% | Dir: BuyOnDex | PnL: $0.5352 | Treasury: $1155.91
+­şöÁ [PUMPHUNTER] Violent Volume Spike Detected on DEX pair!
+­şşó [PUMPHUNTER SUCCESS] Snipted Pump! PnL: $149.40 | Bal: $1305.31
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.081% | Dir: BuyOnDex | PnL: $0.4611 | Treasury: $1305.77
+[31m[FAILED_BY_MEV_COMPETITION][0m ­şö┤ [MAJORS] Gap: -0.079% | Dir: BuyOnDex | PnL: $-0.1103 | Treasury: $1305.66
+[31m[FAILED_BY_MEV_COMPETITION][0m ­şö┤ [MAJORS] Gap: -0.069% | Dir: BuyOnDex | PnL: $-0.1144 | Treasury: $1305.55
+[31m[FAILED_BY_MEV_COMPETITION][0m ­şö┤ [MAJORS] Gap: -0.068% | Dir: BuyOnDex | PnL: $-0.1362 | Treasury: $1305.41
+­şöÁ [PUMPHUNTER] Violent Volume Spike Detected on DEX pair!
+­şşó [PUMPHUNTER SUCCESS] Snipted Pump! PnL: $149.40 | Bal: $1454.81
+­şöÁ [PUMPHUNTER] Violent Volume Spike Detected on DEX pair!
+­şşó [PUMPHUNTER SUCCESS] Snipted Pump! PnL: $149.40 | Bal: $1604.21
+[31m[FAILED_BY_MEV_COMPETITION][0m ­şö┤ [MAJORS] Gap: -0.063% | Dir: BuyOnDex | PnL: $-0.1119 | Treasury: $1604.10
+[32m[SUCCESS][0m ­şö┤ [MAJORS] Gap: -0.064% | Dir: BuyOnDex | PnL: $0.2963 | Treasury: $1604.40

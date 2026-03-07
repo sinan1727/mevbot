@@ -1,0 +1,25 @@
+﻿
+--- STRESS TEST: CAPITAL SCALING ($5000) ---
+[*] Reality Sniffer Connected to Binance
+[VOID_LOW_PROFIT] Gap: 0.2208% | PnL: $-1.5783 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2208% | PnL: $-1.5783 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2259% | PnL: $-1.3227 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2313% | PnL: $-1.0545 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2299% | PnL: $-1.1233 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2268% | PnL: $-1.2812 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2264% | PnL: $-1.3016 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2291% | PnL: $-1.1644 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2308% | PnL: $-1.0792 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2336% | PnL: $-0.9410 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2304% | PnL: $-1.0984 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2325% | PnL: $-0.9926 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2342% | PnL: $-0.9117 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2340% | PnL: $-0.9202 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2353% | PnL: $-0.8566 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2337% | PnL: $-0.9361 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2352% | PnL: $-0.8606 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2369% | PnL: $-0.7749 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2385% | PnL: $-0.6954 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2419% | PnL: $-0.5233 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2435% | PnL: $-0.4467 | Slippage: $12.50
+[VOID_LOW_PROFIT] Gap: 0.2418% | PnL: $-0.5301 | Slippage: $12.50

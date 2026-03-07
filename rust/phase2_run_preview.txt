@@ -1,0 +1,10 @@
+﻿--- KRONOS MEV AGENT ENGINE v4.5 (PHASE 2: TESTNET) ---
+MEV Agent Active | Phase 2: Testnet | Real TX Signing Enabled (Dry-Run by Default)
+[31m[VOID_LOW_PROFIT][0m Gap: 0.225% (LARGE) | Dir: SellOnDex | PnL: $0.0000 | Lat: 375ms
+[31m[VOID_LOW_PROFIT][0m Gap: 0.224% (LARGE) | Dir: SellOnDex | PnL: $0.0000 | Lat: 94ms
+[31m[VOID_LOW_PROFIT][0m Gap: 0.221% (LARGE) | Dir: SellOnDex | PnL: $0.0000 | Lat: 99ms
+[31m[FAILED_BY_MEV_COMPETITION][0m Gap: 0.218% (LARGE) | Dir: SellOnDex | PnL: $-0.1199 | Lat: 102ms
+[31m[VOID_LOW_PROFIT][0m Gap: 0.192% (MEDIUM) | Dir: SellOnDex | PnL: $0.0000 | Lat: 99ms
+[31m[FAILED_BY_MEV_COMPETITION][0m Gap: 0.193% (MEDIUM) | Dir: SellOnDex | PnL: $-0.1403 | Lat: 93ms
+[31m[VOID_LOW_PROFIT][0m Gap: 0.194% (MEDIUM) | Dir: SellOnDex | PnL: $0.0000 | Lat: 92ms
+[31m[VOID_LOW_PROFIT][0m Gap: 0.193% (MEDIUM) | Dir: SellOnDex | PnL: $0.0000 | Lat: 92ms

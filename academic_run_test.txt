@@ -1,0 +1,20 @@
+﻿
+--- ACADEMIC AUDIT v4.3 ---
+Target: 1000 Trades | Monitoring: WBNB/USDT
+[SUCCESS] Gap: -0.218% | Bal: $1001.54 | Lat: 603ms
+[SUCCESS] Gap: -0.215% | Bal: $1003.08 | Lat: 495ms
+[SUCCESS] Gap: -0.214% | Bal: $1004.59 | Lat: 217ms
+[SUCCESS] Gap: -0.216% | Bal: $1006.11 | Lat: 917ms
+[SUCCESS] Gap: -0.214% | Bal: $1007.63 | Lat: 220ms
+[SUCCESS] Gap: -0.217% | Bal: $1009.17 | Lat: 326ms
+[SUCCESS] Gap: -0.210% | Bal: $1010.62 | Lat: 4780ms
+[SUCCESS] Gap: -0.210% | Bal: $1012.09 | Lat: 4855ms
+[SUCCESS] Gap: -0.204% | Bal: $1013.50 | Lat: 3427ms
+[SUCCESS] Gap: -0.204% | Bal: $1014.92 | Lat: 6365ms
+[SUCCESS] Gap: -0.209% | Bal: $1016.36 | Lat: 5159ms
+[SUCCESS] Gap: -0.161% | Bal: $1017.35 | Lat: 2191ms
+[SUCCESS] Gap: -0.158% | Bal: $1018.31 | Lat: 956ms
+[SUCCESS] Gap: -0.159% | Bal: $1019.25 | Lat: 371ms
+[SUCCESS] Gap: -0.158% | Bal: $1020.19 | Lat: 1257ms
+[SUCCESS] Gap: -0.166% | Bal: $1021.23 | Lat: 217ms
+[SUCCESS] Gap: -0.166% | Bal: $1022.25 | Lat: 783ms

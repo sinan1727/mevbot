@@ -1,0 +1,30 @@
+﻿--- KRONOS MEV AGENT v4.7 (PHASE 4: INTEGRITY WALL) ---
+Guardians Active: Integrity Shield v1.0 | Honeypot Detection Enabled
+[32m[SUCCESS][0m Gap: -0.089% | Dir: BuyOnDex | PnL: $0.5388 | Bal: $1000.54
+[32m[SUCCESS][0m Gap: -0.097% | Dir: BuyOnDex | PnL: $0.6552 | Bal: $1001.19
+[32m[SUCCESS][0m Gap: -0.101% | Dir: BuyOnDex | PnL: $0.6863 | Bal: $1001.88
+[31m[FAILED_BY_MEV_COMPETITION][0m Gap: -0.111% | Dir: BuyOnDex | PnL: $-0.1216 | Bal: $1001.76
+[32m[SUCCESS][0m Gap: -0.098% | Dir: BuyOnDex | PnL: $0.6637 | Bal: $1002.42
+[32m[SUCCESS][0m Gap: -0.103% | Dir: BuyOnDex | PnL: $0.6890 | Bal: $1003.11
+[32m[SUCCESS][0m Gap: -0.105% | Dir: BuyOnDex | PnL: $0.7131 | Bal: $1003.82
+[32m[SUCCESS][0m Gap: -0.105% | Dir: BuyOnDex | PnL: $0.7023 | Bal: $1004.53
+[32m[SUCCESS][0m Gap: -0.103% | Dir: BuyOnDex | PnL: $0.7120 | Bal: $1005.24
+[31m[FAILED_BY_MEV_COMPETITION][0m Gap: -0.105% | Dir: BuyOnDex | PnL: $-0.1547 | Bal: $1005.08
+[32m[SUCCESS][0m Gap: -0.096% | Dir: BuyOnDex | PnL: $0.6450 | Bal: $1005.73
+[32m[SUCCESS][0m Gap: -0.093% | Dir: BuyOnDex | PnL: $0.6139 | Bal: $1006.34
+[32m[SUCCESS][0m Gap: -0.095% | Dir: BuyOnDex | PnL: $0.6054 | Bal: $1006.95
+[32m[SUCCESS][0m Gap: -0.093% | Dir: BuyOnDex | PnL: $0.5951 | Bal: $1007.54
+[32m[SUCCESS][0m Gap: -0.085% | Dir: BuyOnDex | PnL: $0.5137 | Bal: $1008.06
+[32m[SUCCESS][0m Gap: -0.085% | Dir: BuyOnDex | PnL: $0.5161 | Bal: $1008.57
+[32m[SUCCESS][0m Gap: -0.075% | Dir: BuyOnDex | PnL: $0.4126 | Bal: $1008.99
+[32m[SUCCESS][0m Gap: -0.140% | Dir: BuyOnDex | PnL: $0.8714 | Bal: $1009.86
+[32m[SUCCESS][0m Gap: -0.117% | Dir: BuyOnDex | PnL: $0.8176 | Bal: $1010.67
+[32m[SUCCESS][0m Gap: -0.118% | Dir: BuyOnDex | PnL: $0.8444 | Bal: $1011.52
+[32m[SUCCESS][0m Gap: -0.114% | Dir: BuyOnDex | PnL: $0.7915 | Bal: $1012.31
+[32m[SUCCESS][0m Gap: -0.120% | Dir: BuyOnDex | PnL: $0.8504 | Bal: $1013.16
+[32m[SUCCESS][0m Gap: -0.118% | Dir: BuyOnDex | PnL: $0.8562 | Bal: $1014.02
+[32m[SUCCESS][0m Gap: -0.120% | Dir: BuyOnDex | PnL: $0.8612 | Bal: $1014.88
+[31m[FAILED_BY_MEV_COMPETITION][0m Gap: -0.122% | Dir: BuyOnDex | PnL: $-0.1477 | Bal: $1014.73
+[32m[SUCCESS][0m Gap: -0.123% | Dir: BuyOnDex | PnL: $0.7226 | Bal: $1015.45
+[31m[FAILED_BY_MEV_COMPETITION][0m Gap: -0.121% | Dir: BuyOnDex | PnL: $-0.1102 | Bal: $1015.34
+[31m[FAILED_BY_MEV_COMPETITION][0m Gap: -0.123% | Dir: BuyOnDex | PnL: $-0.1308 | Bal: $1015.21

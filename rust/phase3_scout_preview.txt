@@ -1,0 +1,20 @@
+﻿--- KRONOS MEV AGENT v4.6 (PHASE 3: MULTI-EXCHANGE SCOUT) ---
+Dual-Engine Active: [Liquid Majors (100%)] & [Multi-Exchange Scout (50%)]
+[32m[SUCCESS][0m Gap: 0.243% (LARGE) | Dir: SellOnDex | PnL: $1.5111 | Lat: 607ms
+[32m[SUCCESS][0m Gap: 0.249% (LARGE) | Dir: SellOnDex | PnL: $1.5493 | Lat: 95ms
+[32m[SUCCESS][0m Gap: 0.253% (LARGE) | Dir: SellOnDex | PnL: $1.6212 | Lat: 90ms
+[32m[SUCCESS][0m Gap: 0.252% (LARGE) | Dir: SellOnDex | PnL: $1.5653 | Lat: 90ms
+[32m[SUCCESS][0m Gap: 0.254% (LARGE) | Dir: SellOnDex | PnL: $1.6255 | Lat: 102ms
+[32m[SUCCESS][0m Gap: 0.252% (LARGE) | Dir: SellOnDex | PnL: $1.5698 | Lat: 91ms
+[32m[SUCCESS][0m Gap: 0.254% (LARGE) | Dir: SellOnDex | PnL: $1.6307 | Lat: 108ms
+[32m[SUCCESS][0m Gap: 0.247% (LARGE) | Dir: SellOnDex | PnL: $1.5171 | Lat: 90ms
+[32m[SUCCESS][0m Gap: 0.245% (LARGE) | Dir: SellOnDex | PnL: $1.5128 | Lat: 91ms
+[32m[SUCCESS][0m Gap: 0.247% (LARGE) | Dir: SellOnDex | PnL: $1.5363 | Lat: 100ms
+[32m[SUCCESS][0m Gap: 0.246% (LARGE) | Dir: SellOnDex | PnL: $1.5244 | Lat: 90ms
+[32m[SUCCESS][0m Gap: 0.244% (LARGE) | Dir: SellOnDex | PnL: $1.5105 | Lat: 86ms
+[32m[SUCCESS][0m Gap: 0.239% (LARGE) | Dir: SellOnDex | PnL: $1.4618 | Lat: 92ms
+[31m[FAILED_BY_MEV_COMPETITION][0m Gap: 0.238% (LARGE) | Dir: SellOnDex | PnL: $-0.1337 | Lat: 99ms
+[32m[SUCCESS][0m Gap: 0.236% (LARGE) | Dir: SellOnDex | PnL: $1.4143 | Lat: 96ms
+[32m[SUCCESS][0m Gap: 0.237% (LARGE) | Dir: SellOnDex | PnL: $1.4199 | Lat: 96ms
+[32m[SUCCESS][0m Gap: 0.234% (LARGE) | Dir: SellOnDex | PnL: $1.4191 | Lat: 89ms
+[32m[SUCCESS][0m Gap: 0.227% (LARGE) | Dir: SellOnDex | PnL: $1.3241 | Lat: 102ms

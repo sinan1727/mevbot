@@ -1,4 +1,5 @@
 mod integrity;
+mod pairs;
 mod scout;
 
 use ethers::prelude::*;

@@ -1,0 +1,10 @@
+﻿--- KRONOS RUST REALITY ENGINE v4.4 (MAINNET GRADE) ---
+Mainnet Grade Loop Active | Correcting USDT Decimals (10^18) | Directional Sensing Enabled
+[31m[FAILED_BY_MEV_COMPETITION][0m Gap: -0.085% | Dir: BuyOnDex | PnL: $-0.1196 | Lat: 86ms
+[32m[SUCCESS][0m Gap: -0.086% | Dir: BuyOnDex | PnL: $0.3198 | Lat: 89ms
+[32m[SUCCESS][0m Gap: -0.093% | Dir: BuyOnDex | PnL: $0.4168 | Lat: 89ms
+[31m[FAILED_BY_MEV_COMPETITION][0m Gap: -0.091% | Dir: BuyOnDex | PnL: $-0.1177 | Lat: 94ms
+[32m[SUCCESS][0m Gap: -0.101% | Dir: BuyOnDex | PnL: $0.5023 | Lat: 96ms
+[32m[SUCCESS][0m Gap: -0.103% | Dir: BuyOnDex | PnL: $0.5125 | Lat: 90ms
+[31m[FAILED_BY_MEV_COMPETITION][0m Gap: -0.101% | Dir: BuyOnDex | PnL: $-0.1411 | Lat: 88ms
+[32m[SUCCESS][0m Gap: -0.104% | Dir: BuyOnDex | PnL: $0.5278 | Lat: 91ms
