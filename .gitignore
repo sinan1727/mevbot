@@ -1,0 +1,24 @@
+# Rust build artifacts
+/rust/target/
+/rust/**/*.pdb
+
+# Temp build dirs
+C:/tmp/mev_gate_target/
+C:/tmp/mev_phase25_target/
+
+# Sensitive files — NEVER commit
+*.env
+.env
+private_key.txt
+wallet.json
+
+# Log/data files (too large, local only)
+*.csv
+
+# OS generated
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+*.swp
