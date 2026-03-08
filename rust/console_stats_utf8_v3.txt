@@ -1,0 +1,380 @@
+﻿cargo :    Compiling unicode-ident v1.0.24
+At line:1 char:234
++ ... s_v34_fix"; cargo run --bin mev-sniffer > c
+onsole_stats_v34_fix.txt 2 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    
+   Compiling unicode-ident v1.0.24:String) [],   
+  RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.45
+   Compiling cfg-if v1.0.4
+   Compiling serde_core v1.0.228
+   Compiling serde v1.0.228
+   Compiling version_check v0.9.5
+   Compiling typenum v1.19.0
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling zerocopy v0.8.40
+   Compiling generic-array v0.14.7
+   Compiling const-oid v0.9.6
+   Compiling subtle v2.6.1
+   Compiling zeroize v1.8.2
+   Compiling windows-link v0.2.1
+   Compiling equivalent v1.0.2
+   Compiling hashbrown v0.16.1
+   Compiling itoa v1.0.17
+   Compiling rustversion v1.0.22
+   Compiling once_cell v1.21.3
+   Compiling winnow v0.7.15
+   Compiling syn v2.0.117
+   Compiling indexmap v2.13.0
+   Compiling smallvec v1.15.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling toml_datetime v1.0.0+spec-1.1.0
+   Compiling digest v0.10.7
+   Compiling windows-sys v0.61.2
+   Compiling cpufeatures v0.2.17
+   Compiling syn v1.0.109
+   Compiling crunchy v0.2.4
+   Compiling unicode-xid v0.2.6
+   Compiling rustc-hex v2.1.0
+   Compiling const_format_proc_macros v0.2.34
+   Compiling parity-scale-codec v3.7.5
+   Compiling toml_parser v1.0.9+spec-1.1.0
+   Compiling static_assertions v1.1.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling thiserror v1.0.69
+   Compiling toml_edit v0.25.4+spec-1.1.0
+   Compiling const_format v0.2.35
+   Compiling arrayvec v0.7.6
+   Compiling memchr v2.8.0
+   Compiling byte-slice-cast v1.2.3
+   Compiling ppv-lite86 v0.2.21
+   Compiling proc-macro-crate v3.5.0
+   Compiling parking_lot_core v0.9.12
+   Compiling synstructure v0.13.2
+   Compiling rand_chacha v0.3.1
+   Compiling byteorder v1.5.0
+   Compiling autocfg v1.5.0
+   Compiling rand v0.8.5
+   Compiling rlp-derive v0.1.0
+   Compiling scopeguard v1.2.0
+   Compiling base16ct v0.2.0
+   Compiling zmij v1.0.21
+   Compiling lock_api v0.4.14
+   Compiling ff v0.13.1
+   Compiling tiny-keccak v2.0.2
+   Compiling pin-project-lite v0.2.17
+   Compiling find-msvc-tools v0.1.9
+   Compiling shlex v1.3.0
+   Compiling group v0.13.0
+   Compiling parking_lot v0.12.5
+   Compiling keccak v0.1.6
+   Compiling cc v1.2.56
+   Compiling hex v0.4.3
+   Compiling futures-core v0.3.32
+   Compiling hmac v0.12.1
+   Compiling der v0.7.10
+   Compiling log v0.4.29
+   Compiling serde_derive v1.0.228
+   Compiling thiserror-impl v1.0.69
+   Compiling impl-trait-for-tuples v0.2.3
+   Compiling parity-scale-codec-derive v3.7.5
+   Compiling derive_more-impl v1.0.0
+   Compiling zerofrom-derive v0.1.6
+   Compiling derive_more v1.0.0
+   Compiling scale-info-derive v2.11.6
+   Compiling yoke-derive v0.8.1
+   Compiling zerovec-derive v0.11.2
+   Compiling displaydoc v0.2.5
+   Compiling socket2 v0.6.3
+   Compiling zerofrom v0.1.6
+   Compiling mio v1.1.1
+   Compiling tokio-macros v2.6.1
+   Compiling aho-corasick v1.1.4
+   Compiling yoke v0.8.1
+   Compiling sha2 v0.10.9
+   Compiling litemap v0.8.1
+   Compiling writeable v0.6.2
+   Compiling regex-syntax v0.8.10
+   Compiling zerovec v0.11.5
+   Compiling zerotrie v0.2.3
+   Compiling ring v0.17.14
+   Compiling spki v0.7.3
+   Compiling bytes v1.11.1
+   Compiling impl-serde v0.4.0
+   Compiling num-traits v0.2.19
+   Compiling tinystr v0.8.2
+   Compiling potential_utf v0.1.4
+   Compiling icu_locale_core v2.1.1
+   Compiling camino v1.2.2
+   Compiling icu_normalizer_data v2.1.1
+   Compiling rlp v0.5.2
+   Compiling tokio v1.50.0
+   Compiling serde_json v1.0.149
+   Compiling getrandom v0.4.2
+   Compiling impl-rlp v0.3.0
+   Compiling impl-codec v0.6.0
+   Compiling scale-info v2.11.6
+   Compiling regex-automata v0.4.14
+   Compiling icu_properties_data v2.1.2
+   Compiling icu_provider v2.1.1
+   Compiling icu_collections v2.1.1
+   Compiling pkcs8 v0.10.2
+   Compiling sec1 v0.7.3
+   Compiling sha3 v0.10.8
+   Compiling crypto-bigint v0.5.5
+   Compiling httparse v1.10.1
+   Compiling regex v1.12.3
+   Compiling open-fastrlp-derive v0.1.1
+   Compiling elliptic-curve v0.13.8
+   Compiling cargo-platform v0.1.9
+   Compiling rfc6979 v0.4.0
+   Compiling auto_impl v1.3.0
+   Compiling fixed-hash v0.8.0
+   Compiling semver v1.0.27
+   Compiling signature v2.2.0
+   Compiling untrusted v0.9.0
+   Compiling siphasher v1.0.2
+   Compiling heck v0.5.0
+   Compiling windows_x86_64_msvc v0.52.6
+   Compiling futures-sink v0.3.32
+   Compiling fnv v1.0.7
+   Compiling fastrand v2.3.0
+   Compiling futures-task v0.3.32
+   Compiling strum_macros v0.26.4
+   Compiling http v0.2.12
+   Compiling phf_shared v0.11.3
+   Compiling ecdsa v0.16.9
+   Compiling icu_properties v2.1.2
+   Compiling icu_normalizer v2.1.1
+   Compiling num_enum_derive v0.7.5
+   Compiling futures-macro v0.3.32
+   Compiling tracing-attributes v0.1.31
+   Compiling uint v0.9.5
+   Compiling tracing-core v0.1.36
+   Compiling percent-encoding v2.3.2
+   Compiling wasm-bindgen-shared v0.2.114
+   Compiling slab v0.4.12
+   Compiling base64 v0.21.7
+   Compiling futures-util v0.3.32
+   Compiling num_enum v0.7.5
+   Compiling form_urlencoded v1.2.2
+   Compiling strum v0.26.3
+   Compiling idna_adapter v1.2.1
+   Compiling primitive-types v0.12.2
+   Compiling k256 v0.13.4
+   Compiling ethbloom v0.13.0
+   Compiling futures-channel v0.3.32
+   Compiling tracing v0.1.44
+   Compiling const-hex v1.18.1
+   Compiling native-tls v0.2.18
+   Compiling utf-8 v0.7.6
+   Compiling rustls v0.21.12
+   Compiling utf8_iter v1.0.4
+   Compiling idna v1.1.0
+   Compiling windows-targets v0.52.6
+   Compiling rustls-webpki v0.101.7
+   Compiling sct v0.7.1
+   Compiling phf_generator v0.11.3
+   Compiling schannel v0.1.28
+   Compiling ethereum-types v0.14.1
+   Compiling windows_x86_64_msvc v0.48.5
+   Compiling url v2.5.8
+   Compiling windows-sys v0.52.0
+   Compiling tokio-util v0.7.18
+   Compiling try-lock v0.2.5
+   Compiling bumpalo v3.20.2
+   Compiling h2 v0.3.27
+   Compiling socket2 v0.5.10
+   Compiling wasm-bindgen-macro-support v0.2.114
+   Compiling want v0.3.1
+   Compiling ethabi v18.0.0
+   Compiling open-fastrlp v0.1.4
+   Compiling http-body v0.4.6
+   Compiling tempfile v3.26.0
+   Compiling cargo_metadata v0.18.1
+   Compiling chrono v0.4.44
+   Compiling wasm-bindgen v0.2.114
+   Compiling inout v0.1.4
+   Compiling prettyplease v0.2.37
+   Compiling tower-service v0.3.3
+   Compiling siphasher v0.3.11
+   Compiling httpdate v1.0.3
+   Compiling cipher v0.4.4
+   Compiling hyper v0.14.32
+   Compiling ethers-core v2.0.14
+   Compiling wasm-bindgen-macro v0.2.114
+   Compiling tokio-rustls v0.24.1
+   Compiling windows-targets v0.48.5
+   Compiling tokio-native-tls v0.3.1
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling sha1 v0.10.6
+   Compiling powerfmt v0.2.0
+   Compiling toml_write v0.1.2
+   Compiling data-encoding v2.10.0
+   Compiling eyre v0.6.12
+   Compiling time-core v0.1.8
+   Compiling winapi v0.3.9
+   Compiling thiserror v2.0.18
+   Compiling num-conv v0.2.0
+   Compiling time-macros v0.2.27
+   Compiling toml_edit v0.22.27
+   Compiling deranged v0.5.8
+   Compiling windows-sys v0.48.0
+   Compiling winapi-util v0.1.11
+   Compiling num-integer v0.1.46
+   Compiling ring v0.16.20
+   Compiling thiserror-impl v2.0.18
+   Compiling fxhash v0.2.1
+   Compiling webpki-roots v0.25.4
+   Compiling new_debug_unreachable v1.0.6
+   Compiling ryu v1.0.23
+   Compiling lazy_static v1.5.0
+   Compiling indenter v0.3.4
+   Compiling radium v0.7.0
+   Compiling serde_urlencoded v0.7.1
+   Compiling Inflector v0.11.4
+   Compiling toml v0.8.23
+   Compiling js-sys v0.3.91
+   Compiling num-bigint v0.4.6
+   Compiling winreg v0.50.0
+   Compiling time v0.3.47
+   Compiling same-file v1.0.6
+   Compiling hyper-rustls v0.24.2
+   Compiling hyper-tls v0.5.0
+   Compiling phf_shared v0.10.0
+   Compiling phf_macros v0.11.3
+   Compiling rustls-pemfile v1.0.4
+   Compiling bs58 v0.5.1
+   Compiling pin-project-internal v1.1.11
+   Compiling ripemd v0.1.3
+   Compiling encoding_rs v0.8.35
+   Compiling mime v0.3.17
+   Compiling untrusted v0.7.1
+   Compiling bech32 v0.9.1
+   Compiling base64 v0.13.1
+   Compiling tap v1.0.1
+   Compiling sync_wrapper v0.1.2
+   Compiling dunce v1.0.5
+   Compiling ipnet v2.12.0
+   Compiling spin v0.5.2
+   Compiling wyz v0.5.1
+   Compiling reqwest v0.11.27
+   Compiling coins-core v0.8.7
+   Compiling pin-project v1.1.11
+   Compiling pem v1.1.1
+   Compiling phf v0.11.3
+   Compiling gloo-timers v0.2.6
+   Compiling simple_asn1 v0.6.4
+   Compiling phf_generator v0.10.0
+   Compiling walkdir v2.5.0
+   Compiling tungstenite v0.20.1
+   Compiling salsa20 v0.10.2
+   Compiling string_cache_codegen v0.5.4
+   Compiling phf_codegen v0.11.3
+   Compiling async-trait v0.1.89
+   Compiling pbkdf2 v0.11.0
+   Compiling funty v2.0.0
+   Compiling send_wrapper v0.4.0
+   Compiling mac v0.1.1
+   Compiling precomputed-hash v0.1.1
+   Compiling futf v0.1.5
+   Compiling futures-timer v3.0.3
+   Compiling markup5ever v0.12.1
+   Compiling bitvec v1.0.1
+   Compiling scrypt v0.10.0
+   Compiling tokio-tungstenite v0.20.1
+   Compiling jsonwebtoken v8.3.0
+   Compiling phf_codegen v0.10.0
+   Compiling coins-bip32 v0.8.7
+   Compiling tracing-futures v0.2.5
+   Compiling hashers v1.0.1
+   Compiling aes v0.8.4
+   Compiling ctr v0.9.2
+   Compiling enr v0.10.0
+   Compiling uuid v0.8.2
+   Compiling pbkdf2 v0.12.2
+   Compiling instant v0.1.13
+   Compiling getrandom v0.3.4
+   Compiling dtoa v1.0.11
+   Compiling ethers-providers v2.0.14
+   Compiling coins-bip39 v0.8.7
+   Compiling dtoa-short v0.3.5
+   Compiling eth-keystore v0.5.0
+   Compiling ethers-contract-abigen v2.0.14
+   Compiling selectors v0.25.0
+   Compiling tendril v0.4.3
+   Compiling string_cache v0.8.9
+   Compiling html5ever v0.27.0
+   Compiling cssparser-macros v0.6.1
+   Compiling ahash v0.8.12
+   Compiling cssparser v0.31.2
+   Compiling phf v0.10.1
+   Compiling ethers-signers v2.0.14
+   Compiling ethers-etherscan v2.0.14
+   Compiling futures-locks v0.7.1
+   Compiling http v1.4.0
+   Compiling derive_more v0.99.20
+   Compiling servo_arc v0.3.0
+   Compiling unicode-width v0.2.2
+   Compiling bitflags v2.11.0
+   Compiling tungstenite v0.21.0
+   Compiling getopts v0.2.24
+   Compiling ethers-contract-derive v2.0.14
+   Compiling ethers-addressbook v2.0.14
+   Compiling ego-tree v0.6.3
+   Compiling scraper v0.19.1
+   Compiling tokio-tungstenite v0.21.0
+   Compiling tokio-stream v0.1.18
+   Compiling dotenvy v0.15.7
+   Compiling ethers-contract v2.0.14
+   Compiling ethers-middleware v2.0.14
+   Compiling ethers v2.0.14
+   Compiling mev-sniffer v0.1.0 (C:\Users\sinan17
+27\Desktop\yeni sistem\mev-intelligence\rust)
+error[E0599]: no method named `send` found for st
+ruct `WebSocketStream<S>` in the current scope
+   --> src\main.rs:179:47
+    |
+179 | ...                   let _ = ws_stream.sen
+d(Message::Pong(p)).await;
+    |                                         ^^^
+^
+    |
+   ::: C:\Users\sinan1727\.cargo\registry\src\ind
+ex.crates.io-1949cf8c6b5b557f\futures-util-0.3.32
+\src\sink\mod.rs:220:8
+    |
+220 |     fn send(&mut self, item: Item) -> Send<
+'_, Self, Item>
+    |        ---- the method is available for `We
+bSocketStream<tokio_tungstenite::MaybeTlsStream<t
+okio::net::TcpStream>>` here
+    |
+    = help: items from traits can only be used if
+ the trait is in scope
+help: trait `SinkExt` which provides `send` is im
+plemented but not in scope; perhaps you want to i
+mport it
+    |
+  1 + use futures_util::SinkExt;
+    |
+help: there is a method `send_all` with a similar
+ name
+    |
+179 |                             let _ = ws_stre
+am.send_all(Message::Pong(p)).await;
+    |                                            
+       ++++
+
+For more information about this error, try `rustc
+ --explain E0599`.
+error: could not compile `mev-sniffer` (bin "mev-
+sniffer") due to 1 previous error

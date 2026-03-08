@@ -1,40 +1,94 @@
 #![allow(dead_code)]
 use ethers::prelude::*;
-use std::str::FromStr;
 /// === PHASE 20: Parallel Multi-Pair Worker System ===
 /// 5+ BSC pairs monitored concurrently with Ring Buffer event queuing
 /// and sub-millisecond decision latency tracking.
+use futures_util::stream::StreamExt;
+use std::str::FromStr;
 use std::sync::Arc;
 use tokio::sync::{mpsc, Mutex};
 use tokio::time::{Duration, Instant};
 
-// ─── PAIR DEFINITIONS ──────────────────────────────────────────────────────
-/// Each entry: (PancakeSwap V2 Pool Address, Binance WS Symbol, Human Label)
-pub const PAIRS: &[(&str, &str, &str)] = &[
+/// --- PHASE 28: Multi-DEX Router Addresses ---
+pub const PANCAKE_ROUTER: &str = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
+pub const BISWAP_ROUTER: &str = "0x3a6dAf86FDc07D701449445c8014E7E102f6A96C";
+pub const APESWAP_ROUTER: &str = "0xcF0feBd3f17DEf5ad10b03430509695C401f8101";
+
+/// Each entry: (Pool Address, Binance WS, Label, T0/T1 Mode, Uses Bridge, DEX Label)
+pub const PAIRS: &[(&str, &str, &str, u8, bool, &str)] = &[
     (
         "0x16b9a82891338f9bA80E2D6970FddA79D1eb0daE", // BNB/USDT PCS V2
         "wss://stream.binance.com:9443/ws/bnbusdt@aggTrade",
         "BNB/USDT",
+        0,
+        false,
+        "PANCAKE",
     ),
     (
-        "0x7EFaEf62fDdCCa950418312c6C91Aef321375A00", // USDT/BUSD PCS V2
+        "0x74E4716E431f45807DCF19f284c7aA99F18a4fbc", // ETH/WBNB PCS V2
         "wss://stream.binance.com:9443/ws/ethusdt@aggTrade",
         "ETH/USDT",
+        1,
+        true,
+        "PANCAKE",
     ),
     (
-        "0x0eD7e52944161450477ee417DE9Cd3a859b14fD0", // CAKE/BNB PCS V2
+        "0x0eD7e52944161450477ee417DE9Cd3a859b14fD0", // CAKE/WBNB PCS V2
         "wss://stream.binance.com:9443/ws/cakeusdt@aggTrade",
         "CAKE/USDT",
+        1,
+        true,
+        "PANCAKE",
     ),
     (
-        "0x58F876857a02D6762E0101bb5C46A8c1ED44Dc16", // BNB/BUSD PCS V2
-        "wss://stream.binance.com:9443/ws/solusdt@aggTrade",
-        "SOL/USDT",
+        "0x58F876857a02D6762E0101bb5C46A8c1ED44Dc16", // WBNB/BUSD PCS V2
+        "wss://stream.binance.com:9443/ws/bnbusdt@aggTrade",
+        "BNB/BUSD",
+        2,
+        false,
+        "PANCAKE",
+    ),
+    // --- BISWAP Pairs ---
+    (
+        "0x789fAECdbc09fE3e74B700F9f2be1d9cDF8d0D96", // BNB/USDT Biswap
+        "wss://stream.binance.com:9443/ws/bnbusdt@aggTrade",
+        "BNB/USDT",
+        0,
+        false,
+        "BISWAP",
+    ),
+    // --- TRIANGLE ARB PAIRS ---
+    (
+        "0x7EFaEf62fDdCCa950418312c6C91Aef321375A00", // USDT/BUSD PCS V2
+        "wss://stream.binance.com:9443/ws/bnbusdt@aggTrade", // Dummy
+        "USDT/BUSD",
+        0,
+        false,
+        "PANCAKE",
     ),
     (
-        "0x74E4716E431f45807DCF19f284c7aA99F18a4fbc", // ETH/BNB PCS V2
-        "wss://stream.binance.com:9443/ws/xrpusdt@aggTrade",
-        "XRP/USDT",
+        "0xA478c2975Ab1Ea57f81C28ad306610019316dBA1", // CAKE/BUSD PCS V2
+        "wss://stream.binance.com:9443/ws/cakeusdt@aggTrade",
+        "CAKE/BUSD",
+        2,
+        false,
+        "PANCAKE",
+    ),
+    (
+        "0x0eD7e52944161450477ee417DE9Cd3a859b14fD0", // CAKE/WBNB PCS V2 (RAW)
+        "wss://stream.binance.com:9443/ws/cakeusdt@aggTrade",
+        "CAKE/BNB",
+        1,
+        false, // RAW BNB per CAKE
+        "PANCAKE",
+    ),
+    (
+        "0xf270726D6386C835ba8B48F6E86BB86Bc56FE6A4", // CAKE/USDT Biswap
+        "wss://stream.binance.com:9443/ws/cakeusdt@aggTrade",
+        "CAKE/USDT",
+        2,
+        false,
+        "BISWAP",
     ),
 ];
 
@@ -44,6 +98,7 @@ pub const PAIRS: &[(&str, &str, &str)] = &[
 #[derive(Debug, Clone)]
 pub struct ArbEvent {
     pub pair: &'static str,
+    pub dex: &'static str,
     pub cex_price: f64,
     pub dex_price: f64,
     pub gap_pct: f64,
@@ -77,8 +132,17 @@ pub fn create_event_channel() -> (mpsc::Sender<ArbEvent>, mpsc::Receiver<ArbEven
 ethers::contract::abigen!(
     PancakePairWorker,
     r#"[
-        function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast)
-    ]"#,
+        function getReserves() external view returns (uint112 reserve_0, uint112 reserve_1, uint32 blockTimestampLast)
+        event Sync(uint112 reserve_0, uint112 reserve_1)
+        event Mint(address indexed sender, uint256 amount0, uint256 amount1)
+    ]"#
+);
+
+ethers::contract::abigen!(
+    PancakeFactory,
+    r#"[
+        event PairCreated(address indexed token0, address indexed token1, address pair, uint256)
+    ]"#
 );
 
 // ─── LATENCY TRACKER ───────────────────────────────────────────────────────
@@ -139,85 +203,112 @@ impl LatencyTracker {
     }
 }
 
+// ─── WORKER CONFIG ────────────────────────────────────────────────────────
+pub struct WorkerConfig {
+    pub pair_label: &'static str,
+    pub pool_address: &'static str,
+    pub mode: u8,
+    pub is_bridge: bool,
+    pub dex_label: &'static str,
+    pub cex_price_ref: Arc<Mutex<f64>>,
+    pub bridge_price_ref: Arc<Mutex<f64>>,
+    pub event_tx: mpsc::Sender<ArbEvent>,
+    pub bsc_ws_url: &'static str,
+    pub gap_threshold_pct: f64,
+}
+
 // ─── PAIR WORKER ───────────────────────────────────────────────────────────
-/// Spawns a Tokio task that polls `getReserves()` for a single pair
-/// and pushes ArbEvent → ring buffer channel if gap > threshold.
-pub async fn spawn_pair_worker(
-    pair_label: &'static str,
-    pool_address: &'static str,
-    cex_price_ref: Arc<Mutex<f64>>,
-    event_tx: mpsc::Sender<ArbEvent>,
-    bsc_rpc_url: &'static str,
-    gap_threshold_pct: f64,
-) {
-    let provider = match Provider::<Http>::try_from(bsc_rpc_url) {
-        Ok(p) => Arc::new(p),
-        Err(e) => {
-            eprintln!("[{pair_label}] RPC init error: {e}");
-            return;
-        }
-    };
-
-    let pair_addr = match H160::from_str(pool_address) {
-        Ok(a) => a,
-        Err(e) => {
-            eprintln!("[{pair_label}] Invalid address: {e}");
-            return;
-        }
-    };
-
-    let contract = PancakePairWorker::new(pair_addr, provider);
-    let mut poll_interval = tokio::time::interval(Duration::from_millis(1000));
+/// Spawns a WebSocket event listener for Sync logs.
+pub async fn spawn_pair_worker(cfg: WorkerConfig) {
+    let pair_label = cfg.pair_label;
+    let dex_label = cfg.dex_label;
     let mut last_signal_price: f64 = 0.0;
+    let mut event_count = 0;
 
     loop {
-        poll_interval.tick().await;
+        if let Ok(provider) = Provider::<Ws>::connect(cfg.bsc_ws_url).await {
+            let provider = Arc::new(provider);
+            let pair_addr = match H160::from_str(cfg.pool_address) {
+                Ok(a) => a,
+                Err(e) => {
+                    eprintln!("[{pair_label}] Invalid address: {e}");
+                    return;
+                }
+            };
 
-        // ── Latency clock starts HERE (decision timing)
-        let decision_start = Instant::now();
+            let contract = PancakePairWorker::new(pair_addr, provider.clone());
+            let sync_event = contract.sync_filter();
+            
+            if let Ok(mut stream) = sync_event.subscribe().await {
+                println!("📡 [{dex_label}] [{pair_label}] WebSocket Listener Active");
 
-        let cex_price = *cex_price_ref.lock().await;
-        if cex_price < 0.001 {
-            continue;
-        }
-        if (cex_price - last_signal_price).abs() < 0.0001 {
-            continue;
-        }
+                while let Some(Ok(log)) = stream.next().await {
+                    event_count += 1;
+                    if event_count % 100 == 0 {
+                        println!("💓 [{dex_label}] [{pair_label}] Heartbeat: 100 Sync events processed");
+                    }
 
-        if let Ok(reserves) = contract.get_reserves().call().await {
-            let r0 = reserves.0 as f64 / 1e18;
-            let r1 = reserves.1 as f64 / 1e18;
-            if r1 == 0.0 {
-                continue;
+                    let decision_start = Instant::now();
+                    let cex_price = *cfg.cex_price_ref.lock().await;
+                    if cex_price < 0.001 {
+                        continue;
+                    }
+
+                    let r0 = log.reserve_0 as f64 / 1e18;
+                    let r1 = log.reserve_1 as f64 / 1e18;
+                    if r0 == 0.0 || r1 == 0.0 {
+                        continue;
+                    }
+
+                    let dex_price = match cfg.mode {
+                        0 => r0 / r1,
+                        1 => {
+                            if cfg.is_bridge {
+                                (r1 / r0) * (*cfg.bridge_price_ref.lock().await)
+                            } else {
+                                r1 / r0
+                            }
+                        }
+                        2 => r1 / r0,
+                        3 => r0 / r1,
+                        _ => r0 / r1,
+                    };
+
+                    let current_cex = if cfg.mode == 3 { 1.0000 } else { cex_price };
+                    let gap_pct = ((dex_price - current_cex) / current_cex) * 100.0;
+
+                    if gap_pct.abs() > cfg.gap_threshold_pct {
+                        if (cex_price - last_signal_price).abs() < 0.00001 {
+                            continue;
+                        }
+                        last_signal_price = cex_price;
+
+                        let decision_latency_us = decision_start.elapsed().as_micros();
+                        let direction = if gap_pct > 0.0 {
+                            ArbDir::BuyCexSellDex
+                        } else {
+                            ArbDir::BuyDexSellCex
+                        };
+
+                        let event = ArbEvent {
+                            pair: pair_label,
+                            dex: dex_label,
+                            cex_price,
+                            dex_price,
+                            gap_pct,
+                            direction,
+                            decision_latency_us,
+                            signal_ts: Instant::now(),
+                        };
+
+                        let _ = cfg.event_tx.try_send(event);
+                    }
+                }
             }
-
-            let dex_price = r0 / r1;
-            let gap_pct = ((dex_price - cex_price) / cex_price) * 100.0;
-
-            if gap_pct.abs() > gap_threshold_pct {
-                last_signal_price = cex_price;
-
-                let decision_latency_us = decision_start.elapsed().as_micros();
-
-                let direction = if gap_pct > 0.0 {
-                    ArbDir::BuyDexSellCex // DEX cheaper than CEX — buy DEX, sell CEX
-                } else {
-                    ArbDir::BuyCexSellDex // CEX cheaper than DEX — buy CEX, sell DEX
-                };
-
-                let event = ArbEvent {
-                    pair: pair_label,
-                    cex_price,
-                    dex_price,
-                    gap_pct,
-                    direction,
-                    decision_latency_us,
-                    signal_ts: Instant::now(),
-                };
-
-                // Push to ring buffer — non-blocking, drop if full (burst protection)
-                let _ = event_tx.try_send(event);
-            }
+            eprintln!("⚠️ [{pair_label}] Sync stream dropped. Reconnecting...");
+        } else {
+            eprintln!("⚠️ [{pair_label}] WSS connect failed. Retrying in 5s...");
         }
+        tokio::time::sleep(Duration::from_secs(5)).await;
     }
 }
