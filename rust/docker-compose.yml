@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  kadirga-bot:
+    build: .
+    container_name: ghost_kadirga
+    restart: unless-stopped
+    network_mode: host # REQUIRED for maximum speed/latency
+    environment:
+      # --- NETWORK CONFIG ---
+      - BSC_WSS_URL=${BSC_WSS_URL}
+      - BSC_RPC_URL=${BSC_RPC_URL}
+      - LOCAL_RPC_URL=http://localhost:8545
+      - KADIRGA_EXECUTOR_ADDRESS=${KADIRGA_EXECUTOR_ADDRESS}
+      - EXECUTOR_KEY=${EXECUTOR_KEY}
+      # --- MODES ---
+      - PROD_MODE=true
+      - NODE_MODE=true # Set to true for full VPS performance
+      - QUIET_MODE=false
+      # --- RUST CONTEXT ---
+      - RUST_LOG=info
+      - RUST_BACKTRACE=1
+    volumes:
+      - .env:/usr/bin/kadirga/.env
+      - logs:/usr/bin/kadirga/logs
+    # CPU Pinning (Best for MEV but depends on VPS cores)
+    # cpuset: "0-1" 
+
+volumes:
+  logs:
