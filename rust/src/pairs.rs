@@ -238,14 +238,16 @@ pub async fn spawn_pair_worker(cfg: WorkerConfig) {
 
             let contract = PancakePairWorker::new(pair_addr, provider.clone());
             let sync_event = contract.sync_filter();
-            
+
             if let Ok(mut stream) = sync_event.subscribe().await {
                 println!("📡 [{dex_label}] [{pair_label}] WebSocket Listener Active");
 
                 while let Some(Ok(log)) = stream.next().await {
                     event_count += 1;
                     if event_count % 100 == 0 {
-                        println!("💓 [{dex_label}] [{pair_label}] Heartbeat: 100 Sync events processed");
+                        println!(
+                            "💓 [{dex_label}] [{pair_label}] Heartbeat: 100 Sync events processed"
+                        );
                     }
 
                     let decision_start = Instant::now();
