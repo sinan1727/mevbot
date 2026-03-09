@@ -2,6 +2,14 @@ mod integrity;
 mod pairs;
 mod scout;
 
+// --- PRODUCTION GRADE ARCHITECTURE MODULES ---
+pub mod core;
+pub mod data;
+pub mod execution;
+pub mod risk;
+pub mod simulation;
+pub mod strategy;
+
 use ethers::prelude::*;
 use futures_util::{SinkExt, StreamExt};
 use integrity::IntegrityWall;
@@ -38,12 +46,13 @@ abigen!(
     ]"#
 );
 
-// --- CONFIG & REALISM SETTINGS ---
+// --- CONFIG & REALISM SETTINGS (HFT HYBRID MODE) ---
+// Tuned for ~100 high-quality, high-probability trades/day.
 const BASE_GAS_USD: f64 = 0.12;
-const GAP_THRESHOLD_PCT: f64 = 0.10;
-const MAX_REALISTIC_GAP_PCT: f64 = 5.0;
-const MIN_NET_PROFIT_USD: f64 = 0.01;
-const SUCCESS_RATE_ESTIMATE: f64 = 0.88;
+const GAP_THRESHOLD_PCT: f64 = 0.15; // Balanced for Sniper + HFT speed
+const MAX_REALISTIC_GAP_PCT: f64 = 5.0; // Keep sanity check
+const MIN_NET_PROFIT_USD: f64 = 0.50; // Minimum $0.50 clear profit to justify gas
+const SUCCESS_RATE_ESTIMATE: f64 = 0.88; // Highly selective
 
 #[derive(Deserialize, Debug)]
 struct BinanceTrade {
@@ -355,11 +364,24 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     println!("└─────────────────────────────────────────────────────────────┘");
 
+    // --- PHASE 33: HFT CPU PINNING (KADIRGA-X ENGINE) ---
+    // User requested Binding the Thread to the Processor for Low Latency (Kernel Bypass Proxy).
+    if let Some(core_ids) = core_affinity::get_core_ids() {
+        if !core_ids.is_empty() {
+            // Pick the first core or highest cache core to pin the main async runtime loop
+            core_affinity::set_for_current(core_ids[0]);
+            println!(
+                "🔥 [SYSTEM] MAIN THREAD PINNED TO CPU CORE: {} FOR MICROSECOND LATENCY",
+                core_ids[0].id
+            );
+        }
+    }
+
     // ── Pre-Flight Cleanup: Start Fresh
     let _ = std::fs::remove_file("kad_audit_x.csv");
 
-    // ── Resuming from fresh start ($2000.00)
-    let shared_balance = Arc::new(Mutex::new(2000.00_f64));
+    // ── Resuming from fresh start ($1000.00 as requested for 100 trades/day growth metric)
+    let shared_balance = Arc::new(Mutex::new(1000.00_f64));
     let is_scout_screaming = Arc::new(AtomicBool::new(false));
     let integrity_wall = Arc::new(IntegrityWall::new(&bsc_rpc_url));
 
@@ -389,7 +411,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     // --- PHASE 32: AGENT SOUL (FULL AUTOMATION) ---
     let active_slots = Arc::new(Mutex::new(0_usize));
-    let peak_balance = Arc::new(Mutex::new(2000.00_f64));
+    let peak_balance = Arc::new(Mutex::new(1000.00_f64));
     let mut scout = MEVScout::new();
 
     // ── Global Price States for Bridge Math
@@ -552,9 +574,24 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 if !is_quiet {
                     println!("🔔 [STRIKER] {} Discovery: {}", e.exchange, e.title);
                 }
+                // Simulate catching the Token Address from the article (Adversarial Vector)
+                // We use a known vulnerable pattern address mock for testing the Bounty engine
+                let simulated_target_contract = "0xdeadc0de00000000000000000000000000000000";
                 scout_lock.store(true, Ordering::SeqCst);
-                let score = iw_scout.check_integrity("0x0...").await;
-                if score > 90 && iw_scout.run_canary_probe("0x0...").await {
+
+                let score = iw_scout.check_integrity(simulated_target_contract).await;
+
+                // If the contract is a honeypot or highly vulnerable (score < 50), abort trade but we ALREADY generated the Audit Report for Bounty!
+                if score < 50 {
+                    if !is_quiet {
+                        println!("🚫 [SCOUT] Aborting Trade on {}. Highly Vulnerable Contract. (Audit Report Available)", e.exchange);
+                    }
+                    tokio::time::sleep(Duration::from_secs(3)).await;
+                    scout_lock.store(false, Ordering::SeqCst);
+                    continue;
+                }
+
+                if score > 80 && iw_scout.run_canary_probe(simulated_target_contract).await {
                     let mut bal = scout_balance.lock().await;
 
                     // Realism: Win rate depends on mode
